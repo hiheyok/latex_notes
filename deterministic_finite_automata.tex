@@ -1,0 +1,304 @@
+\documentclass{article}
+\usepackage[top=2cm, bottom=2cm, left=2cm, right=2cm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{positioning}    % Fixes the "of" error
+\usetikzlibrary{arrows.meta}    % Fixes the "Stealth" error
+\usetikzlibrary{decorations.pathreplacing} % Fixes the "brace" error
+\usepackage{enumitem}
+\begin{document}
+\section{Automata}
+\subsection{Definition}
+\textbf{Automaton} is a mathematical model for a computing device. 
+There are several classes of automata
+\subsection{Automata: How They Operate on Strings of $L$ and $\bar{L}$}
+We design a machine $M$ for a particular language $L$. 
+When we input strings of $L$, $M$ understands them (\textbf{Accept}). 
+And when we input strings of $\bar{L}$, $M$ does NOT understand them (\textbf{Reject}).
+\subsection{Automata: Starting Point}
+\textbf{Deterministic Finite Automata (DFA)}: This is the simpliest class of automata.\\
+Template for introducing a new class of automata
+\begin{enumerate}
+  \item Why do we need this new class? (Justification)
+  \item Name of this new class
+  \item Building blocks of this new class
+  \item How do they work?
+  \begin{enumerate}[label=\theenumi.\arabic*]
+    \item What is the starting configuration?
+    \item What would happen during a timeframe?
+    \item When would the machine halt?
+    \item How would a string be accepted or rejected?
+  \end{enumerate}
+  \item The automata in action
+  \item Formal Definition
+  \item Their power: this class versus previous class
+  \item What would be the next possible class?
+\end{enumerate}
+\subsection{Automata: DFA}
+\begin{enumerate}
+  \item \textbf{Building blocks of this new class:}
+  \item How do they work?
+  \begin{enumerate}[label=\theenumi.\arabic*]
+    \item What is the starting configuration?
+    \item What would happen during a timeframe?
+    \item When would the machine halt?
+    \item How would a string be accepted or rejected?
+  \end{enumerate}
+  \item The automata in action
+  \item Formal Definition
+  \item Their power: this class versus previous class
+  \item What would be the next possible class?
+\end{enumerate}
+
+\section{Deterministic Finite Automata}
+\subsection{Justification}
+ Because this is our first attempt to define machines that understand formal language, we don't need to justify it.
+\subsection{Name of this new class:}
+We name this class of automata as \textbf{Deterministic Finite Automata (DFA)} aka Finite State machines. Reasoning for this name: 
+  \begin{itemize}
+    \item We have already known that "automata" means machine
+    \item We know taht the meaning of "finite" but we don't know what part of teh machine is finite
+    \item We don't know the meaning of "deterministic"
+  \end{itemize}
+\subsection{DFAs Building Blocks}
+DFAs have 3 main blocks
+\begin{enumerate}
+  \item Input Tape
+  \item Control Unit
+  \item Output
+\end{enumerate}
+\subsubsection{Input Tape: Structure}
+\begin{center}
+  \begin{tikzpicture}[
+    cell/.style={rectangle, draw=teal!80!black, fill=teal!10, minimum size=1cm, font=\sffamily\bfseries\Large, thick},
+    label_text/.style={font=\sffamily\bfseries\color{teal!80!black}},
+    pointer/.style={-Stealth, thick, densely dotted, teal!80!black}
+]
+
+    % Draw the tape cells (h, e, l, l, o)
+    \node[cell] (c1) at (0,0) {h};
+    \node[cell] (c2) at (1,0) {e};
+    \node[cell] (c3) at (2,0) {l};
+    \node[cell] (c4) at (3,0) {l};
+    \node[cell] (c5) at (4,0) {o};
+    
+    % Draw the empty cells
+    \node[cell] (c6) at (5,0) {};
+    \node[cell] (c7) at (6,0) {};
+    
+    % Bounded (Left)
+    \node[label_text, left=1cm of c1] (bounded) {Bounded};
+    \draw[pointer] (bounded) -- (c1.west);
+    
+    % Unbounded (Right) - Now using the same 'pointer' style
+    \node[label_text, right=1.5cm of c7] (unbounded) {Unbounded};
+    \draw[pointer] (unbounded) -- (c7.east);
+    \node[right=0.1cm of c7, font=\Large, teal!80!black] {};
+
+    % Input String Brace
+    \draw [decorate, decoration={brace, amplitude=10pt, raise=5pt}, thick, red!70!black]
+      (-0.4, 0.5) -- (4.4, 0.5) node [midway, yshift=0.8cm, label_text, color=green!50!black] {Input String};
+
+    % Cells & Symbol (Bottom)
+    \node[label_text, below=2cm of c2] (cells_label) {Cells};
+    \foreach \n in {c1,c2,c3,c4} {
+        \draw[pointer] (cells_label.north) -- (\n.south);
+    }
+    
+    \node[label_text, below=1.5cm of c5] (symbol_label) {Symbol};
+    \draw[pointer] (symbol_label.north) -- (c5.south);
+
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item The tape is bounded from the left side and unbounded from the right
+  \item It is divided into cells
+  \item Each cell can hold one symbol
+  \item The input data is a string written on the tape from the left-most cell
+\end{itemize}
+\textbf{How it works: }
+\begin{center}
+  \begin{tikzpicture}[
+    cell/.style={rectangle, draw=teal!80!black, fill=teal!10, minimum size=1cm, font=\sffamily\bfseries\Large, thick},
+    label_text/.style={font=\sffamily\bfseries\color{teal!80!black}},
+    pointer/.style={-Stealth, thick, densely dotted, teal!80!black}
+]
+
+    % Draw the tape cells (h, e, l, l, o)
+    \node[cell] (c1) at (0,0) {h};
+    \node[cell] (c2) at (1,0) {e};
+    \node[cell] (c3) at (2,0) {l};
+    \node[cell] (c4) at (3,0) {l};
+    \node[cell] (c5) at (4,0) {o};
+    
+    % Draw the empty cells
+    \node[cell] (c6) at (5,0) {};
+    \node[cell] (c7) at (6,0) {};
+    
+    \node[label_text, above=1.0cm of c1] (unbounded) {read-head};
+    \draw[pointer] (unbounded) -- (c1.north);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item The tape has a "read-head" (cursor)
+  \item It reads one symbol at a time and sends it to the control unit
+  \begin{itemize}
+    \item It reads the symbol at which it is pointing
+  \end{itemize}
+  \item The control unit commands the cursor to move one cell to the right
+  \begin{itemize}
+    \item We call these two operations as "consuming of the symbols"
+  \end{itemize}
+  \item Consuming = reading + moving to the cursor
+\end{itemize}
+\textbf{Further notes:}
+\begin{enumerate}
+  \item We use the term \textbf{reading and scanning} interchangably.
+  \item DFAs can \textbf{read} the input string but \textbf{cannot change} it.
+  \item The cursor only moves from \textbf{left to right}.
+  \begin{itemize}
+    \item When cursor moves right, there is no way to move back. (\textbf{Irreversible Operation})
+  \end{itemize}
+  \item The input tape can \textbf{detect} the \textbf{end of the input string.}
+  \begin{itemize}
+    \item \textbf{Example:} For the above tape, when the machine consumes 'o', it knows that it is the last symbol and informs the control unit
+  \end{itemize}
+\end{enumerate}
+\subsubsection{Control Unit: Structure}
+\begin{itemize}
+  \item The \textbf{control unit} is the \textbf{brain (CPU)} of every automation/
+  \item We represent its decision-making part by a graph called a \textbf{transition graph}
+  \item Here is an example of a transition graph:
+\end{itemize}
+\begin{center}
+    \begin{tikzpicture}[
+    node_fmt/.style={circle, draw=yellow!80!black, fill=yellow!10, minimum size=1cm, font=\sffamily\bfseries\Large, thick},
+    label_text/.style={font=\sffamily\bfseries\color{yellow!80!black}},
+    pointer/.style={-Stealth, thick, densely dotted, yellow!80!black}
+]
+    \node[node_fmt] (c1) at (-2,0) {$q_0$};
+    \node[node_fmt] (c2) at (0,0) {$q_1$};
+    \node[node_fmt] (c3) at (2,0) {$q_2$};
+    \node[node_fmt] (c4) at (4,0) {$q_3$};
+    \node[node_fmt] (c5) at (0,-2) {$q_4$};
+    
+    \draw[->, orange!60!black, thick] (c1) -- (c2) node[midway, above] {a};
+    \draw[->, orange!60!black, thick] (c2) -- (c3) node[midway, above] {b};
+    \draw[->, orange!60!black, thick] (c3) -- (c4) node[midway, above] {b};
+
+    \draw[->, orange!60!black, thick] (c1) -- (c5) node[midway, above] {b};
+    \draw[->, orange!60!black, thick] (c2) -- (c5) node[midway, right] {a};
+    \draw[->, orange!60!black, thick] (c3) -- (c5) node[midway, above] {a};
+    \draw[->, orange!60!black, thick] (c4) -- (c5) node[midway, right] {a,b};
+    
+    \draw (c5) edge [->, loop below, orange!60!black, thick] node[midway, right] {a,b} (c5);
+
+    \node (start) [left=1cm of c1] {};
+    \draw[->, orange!60!black, thick] (start) -- (c1);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Transition Graph Ingredients}\\
+
+\begin{center}
+    \begin{tikzpicture}[
+    pointer/.style={->, orange!60!black, thick},
+    node_fmt/.style={circle, draw=yellow!80!black, fill=yellow!10, minimum size=1cm, font=\sffamily\bfseries\Large, thick},
+    text_fmt/.style={orange!60!black, thick, font=\tiny, align=center},
+    label_fmt/.style={->, orange!60!black, thick, densely dotted},
+    label_text/.style={font=\sffamily\bfseries\color{teal!80!black}},
+]
+    \node[node_fmt] (c1) at (-2,0) {$q_0$};
+    \node[node_fmt] (c2) at (0,0) {$q_1$};
+    \node[node_fmt] (c3) at (2,0) {$q_2$};
+    \node[node_fmt, double, double distance=2pt] (c4) at (4,0) {$q_3$};
+    \node[node_fmt] (c5) at (0,-2) {$q_4$};
+    
+    \draw[pointer] (c1) -- (c2) node[midway, above] (d1) {a};
+    \draw[pointer] (c2) -- (c3) node[midway, above] (d2) {b};
+    \draw[pointer] (c3) -- (c4) node[midway, above] (d3) {b};
+
+    \draw[pointer] (c1) -- (c5) node[midway, above] (d4) {b};
+    \draw[pointer] (c2) -- (c5) node[midway, right] (d5) {a};
+    \draw[pointer] (c3) -- (c5) node[midway, above] (d6) {a};
+    \draw[pointer] (c4) -- (c5) node[midway, right] (d7) {a,b};
+    
+    \draw (c5) edge [pointer, loop below] node[midway, right] (d8) {a,b} (c5);
+
+    \node (start) [left=1cm of c1] {};
+    \draw[pointer] (start) -- (c1);
+
+    % Labels
+    \node[above=1cm of c1, text_fmt] (initial_state) {Initial State};
+    \draw[label_fmt] (initial_state) -- (c1);
+
+    \node[above=1cm of c2, text_fmt] (states_name) {State's Name};
+    \draw[label_fmt] (states_name) -- (c2);
+
+    \node[above=1cm of c3, text_fmt] (reg_state) {Regular States};
+    \draw[label_fmt] (reg_state) -- (c2);
+    \draw[label_fmt] (reg_state) -- (c3);
+
+    \node[below=2cm of c1, text_fmt] (lab_state_cond) {Labals aka\\Transition Conditions};
+    \draw[label_fmt] (lab_state_cond) -- (d1);
+    \draw[label_fmt] (lab_state_cond) -- (d4);
+    \draw[label_fmt] (lab_state_cond) -- (d8);
+
+    \node[below right=1.5cm and 0.5cm of c4, text_fmt] (accept_state) {Accepting State};
+    \draw[label_fmt] (accept_state) -- (c4);
+
+
+    \node[below right=1.75cm and 0.25cm of c3, text_fmt] (edge_dsp) {Edges aka\\Transitions};
+    \draw[label_fmt] (edge_dsp) -- (d6);
+    \draw[label_fmt] (edge_dsp) -- (d7);
+ 
+  \end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item As we mentioned before, vertices of the graphs are also known as \textbf{nodes} and \textbf{states}.
+  \item The label $q_1$ is the name of the state
+  \begin{flushleft}
+      \begin{tikzpicture}[
+    node_fmt/.style={circle, draw=yellow!80!black, fill=yellow!10, minimum size=0.5cm, font=\sffamily\bfseries\Large, thick},
+    ]
+    \node[node_fmt] (n0) at (0,0) {$q_1$};
+  \end{tikzpicture}
+  \end{flushleft}
+  \item The \textbf{initial state} is defined by an incoming unlabled arrow, not originated from any vertex.
+  \begin{itemize}
+    \item Usually called $q_0$, but can be named anything else
+  \end{itemize}
+    \begin{flushleft}
+      \begin{tikzpicture}[
+    node_fmt/.style={circle, draw=yellow!80!black, fill=yellow!10, minimum size=0.5cm, font=\sffamily\bfseries\Large, thick},
+    pointer/.style={->, orange!60!black, thick, densely dotted},
+    ]
+    \node[node_fmt] (n0) at (0,0) {$q_0$};
+    \node[left=1cm of n0] (start) {};
+    \draw[pointer] (start) -- (n0);
+  \end{tikzpicture}
+  \end{flushleft}
+  \item Transition graph is restricted to have one and only one initial state 
+  \item An \textbf{edge} between two states represents a \textbf{transition}
+  \item The \textbf{label} on a edge is the \textbf{transition condition}
+      \begin{flushleft}
+      \begin{tikzpicture}[
+    node_fmt/.style={circle, draw=yellow!80!black, fill=yellow!10, minimum size=0.5cm, font=\sffamily\bfseries\Large, thick},
+    pointer/.style={->, orange!60!black, thick, densely dotted},
+    ]
+    \node[node_fmt] (n0) at (0,0) {$q_1$};
+    \node[node_fmt] (n1) at (2,0) {$q_2$};
+    \draw[pointer] (n0) -- node[midway, above] {$a$} (n1);
+  \end{tikzpicture}
+  \end{flushleft}
+  \item An \textbf{accepting state} is shown by a \textbf{double circle}
+  \begin{flushleft}
+      \begin{tikzpicture}[
+    node_fmt/.style={circle, draw=yellow!80!black, fill=yellow!10, minimum size=0.5cm, font=\sffamily\bfseries\Large, thick},
+    pointer/.style={->, orange!60!black, thick, densely dotted},
+    ]
+    \node[node_fmt, double, double distance=2pt] (n0) at (0,0) {$q_5$};
+  \end{tikzpicture}
+  \end{flushleft}
+\end{itemize}
+
+\end{document}
